@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">游戏保镖</string>
+    <string name="nav_home">总览</string>
+    <string name="nav_apps">应用</string>
+    <string name="nav_permissions">权限</string>
+    <string name="nav_settings">设置</string>
+
+    <string name="status_active">保护中</string>
+    <string name="status_idle">待命</string>
+    <string name="status_degraded">降级</string>
+    <string name="status_shizuku_ready">Shizuku 已就绪 · UID 2000</string>
+    <string name="status_shizuku_off">Shizuku 未启动或未授权</string>
+
+    <string name="metric_fps">实时帧率</string>
+    <string name="metric_frozen">已冻结</string>
+    <string name="metric_refresh">刷新率</string>
+    <string name="metric_temp">电池温度</string>
+    <string name="metric_jank">掉帧率</string>
+
+    <string name="action_start_guard">开启保护</string>
+    <string name="action_restore_all">一键恢复全部</string>
+    <string name="action_overlay">显示游戏悬浮菜单</string>
+    <string name="action_hide_overlay">隐藏悬浮菜单</string>
+
+    <string name="section_performance">性能调度</string>
+    <string name="section_profiles">方案档位</string>
+    <string name="section_quick">快捷工具</string>
+    <string name="profile_light">轻量</string>
+    <string name="profile_balanced">均衡</string>
+    <string name="profile_performance">性能</string>
+    <string name="perf_fixed">固定性能模式</string>
+    <string name="perf_precompile">ART 预编译</string>
+    <string name="perf_dnd">游戏勿扰</string>
+    <string name="perf_hud">悬浮 HUD</string>
+
+    <string name="apps_search">搜索应用名称或包名</string>
+    <string name="apps_all">全部</string>
+    <string name="apps_user">用户应用</string>
+    <string name="apps_system">系统应用</string>
+    <string name="apps_frozen">已冻结</string>
+    <string name="apps_protected">受保护</string>
+    <string name="apps_frozen_tag">已冻结</string>
+
+    <string name="perm_title">权限自检与引导</string>
+    <string name="perm_autostart">自启动</string>
+    <string name="perm_autostart_desc">允许系统在开机或进程被回收后拉起游戏保镖，是后台运行的起点</string>
+    <string name="perm_battery">后台豁免（MIUI 专属）</string>
+    <string name="perm_battery_desc">省电策略设为无限制，并开启后台弹出界面与任务锁定，保证守护服务存活</string>
+    <string name="perm_overlay">悬浮窗</string>
+    <string name="perm_overlay_desc">在每个游戏之上显示软件菜单、帧率 HUD 与音乐控制条</string>
+    <string name="perm_notification">通知权限</string>
+    <string name="perm_notification_desc">通过常驻通知提示「游戏保镖正在后台运行」，并提供一键恢复入口</string>
+    <string name="perm_granted">已开启</string>
+    <string name="perm_missing">待开启</string>
+    <string name="perm_manual">需手动核对</string>
+    <string name="perm_guide">前往设置</string>
+    <string name="perm_miui_steps">MIUI / HyperOS：省电策略 → 无限制；自启动 → 开启；后台弹出界面 → 允许；最近任务长按卡片 → 锁定</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观与显示</string>
+    <string name="settings_dynamic_color">动态取色</string>
+    <string name="settings_dark_mode">深色模式</string>
+    <string name="settings_guard">保护策略</string>
+    <string name="settings_auto_trigger">进入游戏自动执行方案</string>
+    <string name="settings_auto_restore">退出游戏自动恢复</string>
+    <string name="settings_temp_guard">高温自动退回均衡档（42°C）</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_legal">用户行为准则与免责声明</string>
+    <string name="settings_license">许可协议 GB-NC-1.0</string>
+    <string name="settings_version">版本 0.1.0-alpha</string>
+
+    <string name="legal_title">用户行为准则与免责声明</string>
+    <string name="overlay_restore">一键恢复</string>
+    <string name="overlay_perf">性能档</string>
+    <string name="overlay_music">音乐</string>
+    <string name="overlay_dnd">勿扰</string>
+    <string name="overlay_close">退出保护</string>
+    <string name="overlay_collapse">收起</string>
+</resources>

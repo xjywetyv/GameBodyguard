@@ -32,6 +32,7 @@
 13. [参考资料](#13-参考资料)
 14. [用户行为准则与免责声明（APK 内置样本）](#14-用户行为准则与免责声明apk-内置样本)
 15. [许可协议（GB-NC-1.0）](#15-许可协议gb-nc-10)
+16. [UI 源码与空壳 APK](#16-ui-源码与空壳-apk)
 
 ---
 
@@ -427,13 +428,13 @@ GameBodyguard/
 
 | 项 | 值 |
 |---|---|
-| JDK | 17 |
-| Android Gradle Plugin | 8.7.x |
-| Kotlin | 2.0.x |
+| JDK | 17+（`jvmTarget = 17`） |
+| Gradle / Android Gradle Plugin | 8.9 / 8.7.3 |
+| Kotlin / Compose BOM | 2.2.21 / 2025.09.00 |
 | `compileSdk` / `targetSdk` | 35 |
 | `minSdk` | 26（API 26，`pm suspend` 与悬浮窗基线） |
-| ABI | `arm64-v8a`、`armeabi-v7a`、`universal` |
 | 依赖管理 | Gradle Version Catalog（`gradle/libs.versions.toml`） |
+| UI 核心依赖 | Jetpack Compose Material 3、Navigation Compose、FloatingX 3.0.0、Coil 3.2.0、Shizuku API 13.1.5 |
 | 签名 | 本地 `local.properties` 读取，不入库；CI 用 Secrets 注入 |
 
 ### 6.2 命名与代码风格
@@ -873,3 +874,77 @@ APK 内置路径：`app/src/main/assets/LEGAL_NOTICES.md`。打包前须保证�
 | 第三方组件 | 按各自原许可证授权，本协议的非商业限制不覆盖第三方独立组件 |
 
 应用内「关于」页读取 `app/src/main/assets/LEGAL_NOTICES.md`，该内置文本与 §14 样本逐字一致，并载有上述二次修改声明义务。
+
+---
+
+## 16. UI 源码与空壳 APK
+
+### 16.1 当前状态
+
+UI 层源码已落地并完成真机格式编译打包，产物为**无真实功能的空壳 APK**：界面、导航、权限自检页、应用列表、设置页、法律文本页与游戏悬浮菜单均可交互，但冻结、性能调度、FPS 采样等特权操作尚未接入，页面数据为预览态。
+
+### 16.2 开源轮子选型（不重复造轮子）
+
+| 库 | 版本 | 用途 | 选型结论 |
+|---|---|---|---|
+| Jetpack Compose Material 3 | BOM 2025.09.00 | 主体界面、导航、设置控件 | 官方稳定基线 |
+| Navigation Compose | 2.8.5 | 单 Activity 底部四 Tab + 法律页路由 | 官方稳定基线 |
+| [Petterpx/FloatingX](https://github.com/Petterpx/FloatingX) | 3.0.0 | 系统级浮窗、拖拽、边缘吸附、位置持久化、Compose 内容、权限自动申请与降级 | 直接用于 F07 游戏悬浮菜单，不自行实现 WindowManager |
+| [Coil](https://github.com/coil-kt/coil) | 3.2.0 | 应用图标异步加载 | 直接用于 F02 应用列表 |
+| [RikkaApps/Shizuku-API](https://github.com/RikkaApps/Shizuku-API) | 13.1.5 | 特权通道依赖与 `ShizukuProvider` | 预埋接入点，M1 启用 |
+
+**调研后未引入的库**：
+
+- [compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（`0.9.5-rc06`）：MIUI 风格契合，但为 KMP 实验版本，API 可能无通知变更，首版不引入。
+- [alorma/Compose-Settings](https://github.com/alorma/Compose-Settings)（`3.5.0`）：其 POM 传递 Kotlin 2.4.21 与 Compose 1.13.0-rc01，与 Android-only 稳定工具链冲突；改用基于 Material 3 的轻量 `PreferenceTile`（约 130 行）实现状态提升。
+
+### 16.3 UI 源码结构
+
+```text
+app/src/main/java/com/gamebodyguard/app/
+├── GameBodyguardApp.kt
+├── MainActivity.kt
+└── ui/
+    ├── model/UiModels.kt
+    ├── theme/Theme.kt
+    ├── component/PreferenceTile.kt
+    ├── component/StatusHeader.kt
+    ├── home/HomeScreen.kt
+    ├── apps/AppListScreen.kt
+    ├── permissions/PermissionScreen.kt
+    ├── settings/SettingsScreen.kt
+    ├── legal/LegalScreen.kt
+    ├── overlay/GameOverlay.kt
+    └── navigation/AppNavHost.kt
+```
+
+| 页面 | 对应功能 | 空壳态行为 |
+|---|---|---|
+| 总览 | F01/F07/F08/F14 | 状态卡、档位切换、调度开关；点击「开启保护」切换预览态数值 |
+| 应用 | F02/F04 | 搜索、筛选、受保护灰显；开关只改本地预览状态 |
+| 权限 | F06 | 四项权限自检；悬浮窗与通知页读取系统真实状态，MIUI 两项为手动核对态 |
+| 设置 | F10/F20/F21 | 外观、自动触发、高温护栏开关；法律文本与协议入口 |
+| 法律与协议 | APK 内置文本 | 直接读取 `assets/LEGAL_NOTICES.md` 与 `assets/LICENSE` |
+| 游戏悬浮菜单 | F07 | FloatingX 系统浮窗 + 应用内降级，可展开折叠，动作回调待接入 |
+
+### 16.4 构建与产物
+
+```bash
+./gradlew assembleDebug
+```
+
+产物：`app/build/outputs/apk/debug/app-debug.apk`（根目录副本 `GameBodyguard-shell-debug.apk`）。
+
+| 校验项 | 实测结果 |
+|---|---|
+| 包名 / 版本 | `com.gamebodyguard.app` / `0.1.0-alpha`（versionCode 1） |
+| SDK 范围 | minSdk 26 / targetSdk 35 / compileSdk 35 |
+| 权限 | 悬浮窗、通知、前台服务、前台服务特殊用途、开机自启、使用统计、Shizuku API |
+| 内置资产 | `assets/LEGAL_NOTICES.md`（9,765 字节）、`assets/LICENSE`（7,980 字节） |
+| 签名 | Android Debug 证书，SHA-256 `1fec2df851aec2b09636a9aaed12501b61e6c662b60cd1c469dd3bc90853684d` |
+| APK SHA-256 | `4041c6847ad1750b4526e8bc1ab9dfbd60f6519e487c1cdb7310568b17b46eae` |
+| 编译结果 | `BUILD SUCCESSFUL`，35 个任务 |
+
+### 16.5 接入边界
+
+UI 通过 `UiActions` 接口与业务层解耦，M1–M6 阶段只需在 `MainActivity` 中替换 `UiActions` 实现与 `HomeUiState` 数据源，页面代码无需改动。当前 `GameOverlayContent` 的回调为空实现，Shizuku UserService、冻结事务、刷新率锁定与帧率采样均尚未接入。
