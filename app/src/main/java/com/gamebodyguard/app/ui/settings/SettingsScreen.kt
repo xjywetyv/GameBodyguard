@@ -16,17 +16,13 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Thermostat
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.gamebodyguard.app.R
-import com.gamebodyguard.app.ui.component.PreferenceGroup
-import com.gamebodyguard.app.ui.component.PreferenceLink
-import com.gamebodyguard.app.ui.component.PreferenceSwitch
+import com.gamebodyguard.app.ui.component.IosActionRow
+import com.gamebodyguard.app.ui.component.IosLargeTitle
+import com.gamebodyguard.app.ui.component.IosSection
+import com.gamebodyguard.app.ui.component.IosToggleRow
 import com.gamebodyguard.app.ui.model.SettingsUiState
 
 @Composable
@@ -44,66 +40,26 @@ fun SettingsScreen(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Text(
-            stringResource(R.string.settings_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-        )
+        Spacer(Modifier.height(18.dp))
+        IosLargeTitle("设置", "外观、保护策略与法律信息")
 
-        PreferenceGroup(stringResource(R.string.settings_appearance)) {
-            PreferenceSwitch(
-                title = stringResource(R.string.settings_dynamic_color),
-                icon = Icons.Filled.AutoMode,
-                checked = state.dynamicColor,
-                onCheckedChange = onDynamicColorChange,
-            )
-            PreferenceSwitch(
-                title = stringResource(R.string.settings_dark_mode),
-                icon = Icons.Filled.DarkMode,
-                checked = state.darkMode,
-                onCheckedChange = onDarkModeChange,
-            )
+        IosSection(title = "外观与显示") {
+            IosToggleRow("深色模式", state.darkMode, onDarkModeChange, icon = Icons.Filled.DarkMode)
+            IosToggleRow("动态取色", state.dynamicColor, onDynamicColorChange, icon = Icons.Filled.AutoMode)
         }
 
-        PreferenceGroup(stringResource(R.string.settings_guard)) {
-            PreferenceSwitch(
-                title = stringResource(R.string.settings_auto_trigger),
-                icon = Icons.Filled.PlayArrow,
-                checked = state.autoTrigger,
-                onCheckedChange = onAutoTriggerChange,
-            )
-            PreferenceSwitch(
-                title = stringResource(R.string.settings_auto_restore),
-                icon = Icons.Filled.Restore,
-                checked = state.autoRestore,
-                onCheckedChange = onAutoRestoreChange,
-            )
-            PreferenceSwitch(
-                title = stringResource(R.string.settings_temp_guard),
-                subtitle = "42°C",
-                icon = Icons.Filled.Thermostat,
-                checked = state.tempGuard,
-                onCheckedChange = onTempGuardChange,
-            )
+        IosSection(title = "保护策略") {
+            IosToggleRow("进入游戏自动执行方案", state.autoTrigger, onAutoTriggerChange, icon = Icons.Filled.PlayArrow)
+            IosToggleRow("退出游戏自动恢复", state.autoRestore, onAutoRestoreChange, icon = Icons.Filled.Restore)
+            IosToggleRow("高温自动退回均衡档", state.tempGuard, onTempGuardChange, subtitle = "42°C 持续 30 秒", icon = Icons.Filled.Thermostat)
         }
 
-        PreferenceGroup(stringResource(R.string.settings_about)) {
-            PreferenceLink(
-                title = stringResource(R.string.settings_legal),
-                subtitle = stringResource(R.string.settings_version),
-                icon = Icons.Filled.Info,
-                onClick = onOpenLegal,
-            )
-            PreferenceLink(
-                title = stringResource(R.string.settings_license),
-                subtitle = "PolyForm NC 1.0.0 + Additional Terms",
-                icon = Icons.Filled.GppGood,
-                onClick = onOpenLicense,
-            )
+        IosSection(title = "关于") {
+            IosActionRow("用户行为准则与免责声明", onOpenLegal, subtitle = "版本 0.1.0-alpha", icon = Icons.Filled.Info)
+            IosActionRow("许可协议 GB-NC-1.0", onOpenLicense, subtitle = "PolyForm NC 1.0.0 + 附加条款", icon = Icons.Filled.GppGood)
         }
-        Spacer(Modifier.height(8.dp))
     }
 }

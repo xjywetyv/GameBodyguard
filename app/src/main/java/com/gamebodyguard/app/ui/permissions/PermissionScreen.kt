@@ -2,34 +2,33 @@ package com.gamebodyguard.app.ui.permissions
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.gamebodyguard.app.R
+import androidx.compose.ui.unit.sp
+import com.gamebodyguard.app.ui.component.IosActionRow
+import com.gamebodyguard.app.ui.component.IosLargeTitle
+import com.gamebodyguard.app.ui.component.IosSection
 import com.gamebodyguard.app.ui.model.PermissionItemUiModel
 import com.gamebodyguard.app.ui.model.PermissionKey
 import com.gamebodyguard.app.ui.model.PermissionState
-import com.gamebodyguard.app.ui.theme.Accent
-import com.gamebodyguard.app.ui.theme.CardShape
-import com.gamebodyguard.app.ui.theme.Danger
-import com.gamebodyguard.app.ui.theme.Warning
+import com.gamebodyguard.app.ui.theme.IosGreen
+import com.gamebodyguard.app.ui.theme.IosMint
+import com.gamebodyguard.app.ui.theme.IosOrange
+import com.gamebodyguard.app.ui.theme.IosSecondary
 
 @Composable
 fun PermissionScreen(
@@ -40,75 +39,40 @@ fun PermissionScreen(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Text(
-            stringResource(R.string.perm_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-        )
-        items.forEach { item ->
-            PermissionCard(item = item, onRequest = onRequest)
-        }
-        Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer) {
-            Text(
-                stringResource(R.string.perm_miui_steps),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp),
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-    }
-}
-
-@Composable
-private fun PermissionCard(
-    item: PermissionItemUiModel,
-    onRequest: (PermissionKey) -> Unit,
-) {
-    val titleRes = when (item.key) {
-        PermissionKey.AUTOSTART -> R.string.perm_autostart
-        PermissionKey.BATTERY -> R.string.perm_battery
-        PermissionKey.OVERLAY -> R.string.perm_overlay
-        PermissionKey.NOTIFICATION -> R.string.perm_notification
-    }
-    val descRes = when (item.key) {
-        PermissionKey.AUTOSTART -> R.string.perm_autostart_desc
-        PermissionKey.BATTERY -> R.string.perm_battery_desc
-        PermissionKey.OVERLAY -> R.string.perm_overlay_desc
-        PermissionKey.NOTIFICATION -> R.string.perm_notification_desc
-    }
-    val (label, color) = when (item.state) {
-        PermissionState.GRANTED -> stringResource(R.string.perm_granted) to Accent
-        PermissionState.MISSING -> stringResource(R.string.perm_missing) to Danger
-        PermissionState.MANUAL -> stringResource(R.string.perm_manual) to Warning
-    }
-    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(titleRes),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(label, style = MaterialTheme.typography.labelMedium, color = color, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(descRes),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { onRequest(item.key) }) {
-                    Text(stringResource(R.string.perm_guide))
-                    androidx.compose.material3.Icon(Icons.Filled.ChevronRight, contentDescription = null)
+        Spacer(Modifier.height(18.dp))
+        IosLargeTitle("权限", "四项权限共同保证后台守护与游戏上层菜单")
+        IosSection(title = "权限状态", footer = "MIUI / HyperOS 省电策略需设为无限制，并锁定最近任务卡片。") {
+            items.forEach { item ->
+                val (title, subtitle, icon) = when (item.key) {
+                    PermissionKey.AUTOSTART -> Triple("自启动", "开机及进程回收后拉起守护服务", Icons.Filled.PowerSettingsNew)
+                    PermissionKey.BATTERY -> Triple("后台豁免（MIUI 专属）", "省电策略无限制 + 后台弹出界面 + 任务锁定", Icons.Filled.Lock)
+                    PermissionKey.OVERLAY -> Triple("悬浮窗", "在每个游戏之上显示软件菜单与 HUD", Icons.Filled.Shield)
+                    PermissionKey.NOTIFICATION -> Triple("通知权限", "常驻提示「游戏保镖正在后台运行」", Icons.Filled.Notifications)
                 }
+                val (label, color) = when (item.state) {
+                    PermissionState.GRANTED -> "已开启" to IosGreen
+                    PermissionState.MISSING -> "待开启" to IosOrange
+                    PermissionState.MANUAL -> "需手动核对" to IosOrange
+                }
+                IosActionRow(
+                    title = title,
+                    subtitle = subtitle,
+                    icon = icon,
+                    trailing = label,
+                    trailingColor = color,
+                    onClick = { onRequest(item.key) },
+                )
             }
         }
+        Text(
+            "MIUI / HyperOS：设置 → 应用管理 → 游戏保镖 → 省电策略「无限制」；自启动「开启」；后台弹出界面「允许」；最近任务长按卡片「锁定」。",
+            fontSize = 12.sp,
+            color = IosSecondary,
+            modifier = Modifier.padding(horizontal = 20.dp),
+            lineHeight = 18.sp,
+        )
     }
 }

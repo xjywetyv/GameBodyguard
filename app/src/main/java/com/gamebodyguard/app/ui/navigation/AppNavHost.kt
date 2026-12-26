@@ -7,8 +7,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -34,6 +33,9 @@ import com.gamebodyguard.app.ui.model.PerfProfile
 import com.gamebodyguard.app.ui.model.SettingsUiState
 import com.gamebodyguard.app.ui.permissions.PermissionScreen
 import com.gamebodyguard.app.ui.settings.SettingsScreen
+import com.gamebodyguard.app.ui.theme.IosBackground
+import io.github.robinpcrd.cupertino.CupertinoNavigationBar
+import io.github.robinpcrd.cupertino.CupertinoNavigationBarItem
 
 interface UiActions {
     fun toggleGuard()
@@ -70,6 +72,7 @@ private val tabs = listOf(
     TabItem(Dest.SETTINGS, R.string.nav_settings, Icons.Filled.Settings),
 )
 
+@OptIn(io.github.robinpcrd.cupertino.ExperimentalCupertinoApi::class)
 @Composable
 fun AppNavHost(
     homeState: HomeUiState,
@@ -84,13 +87,13 @@ fun AppNavHost(
     val showBar = tabs.any { it.route == currentRoute }
 
     Scaffold(
+        containerColor = IosBackground,
         bottomBar = {
             if (showBar) {
-                NavigationBar {
+                CupertinoNavigationBar {
                     tabs.forEach { tab ->
-                        val selected = tab.route == currentRoute
-                        NavigationBarItem(
-                            selected = selected,
+                        CupertinoNavigationBarItem(
+                            selected = tab.route == currentRoute,
                             onClick = {
                                 navController.navigate(tab.route) {
                                     popUpTo(navController.graph.findStartDestination().id) {
@@ -101,7 +104,7 @@ fun AppNavHost(
                                 }
                             },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.labelRes)) },
+                            label = { Text(stringResource(tab.labelRes), fontSize = 10.sp) },
                         )
                     }
                 }

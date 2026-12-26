@@ -1,69 +1,76 @@
 package com.gamebodyguard.app.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.robinpcrd.cupertino.theme.CupertinoTheme
 
-val Accent = Color(0xFF38E8C6)
-val AccentDeep = Color(0xFF00B89C)
-val AccentGlow = Color(0xFF7CF7DF)
-val Danger = Color(0xFFFF6B7A)
-val Warning = Color(0xFFFFC857)
+val IosBlue = Color(0xFF0A84FF)
+val IosMint = Color(0xFF30D158)
+val IosGreen = IosMint
+val IosCyan = Color(0xFF64D2FF)
+val IosOrange = Color(0xFFFF9F0A)
+val IosRed = Color(0xFFFF453A)
+val IosBackground = Color(0xFF0B0D12)
+val IosCard = Color(0xFF1C1F27)
+val IosCardHover = Color(0xFF252A34)
+val IosSeparator = Color(0xFF2C313C)
+val IosLabel = Color(0xFFF5F5F7)
+val IosSecondary = Color(0xFF8E8E93)
 
-val CardShape = RoundedCornerShape(20.dp)
-val TileShape = RoundedCornerShape(14.dp)
-val PillShape = RoundedCornerShape(50)
+val IosCardShape = RoundedCornerShape(16.dp)
+val IosPillShape = RoundedCornerShape(50)
+val IosIslandExpandedShape = RoundedCornerShape(28.dp)
+val IosIslandCompactShape = RoundedCornerShape(50)
 
-private val DarkScheme = darkColorScheme(
-    primary = Accent,
-    onPrimary = Color(0xFF04241F),
-    primaryContainer = Color(0xFF0F3D36),
-    onPrimaryContainer = AccentGlow,
-    secondary = AccentDeep,
-    secondaryContainer = Color(0xFF13312E),
-    tertiary = Warning,
-    background = Color(0xFF0A0F12),
-    surface = Color(0xFF111A1E),
-    surfaceContainerLow = Color(0xFF152126),
-    surfaceContainer = Color(0xFF1A282E),
-    surfaceVariant = Color(0xFF1E2D33),
-    error = Danger,
+private val DarkIosScheme = darkColorScheme(
+    primary = IosBlue,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFF1C3A5E),
+    secondary = IosCyan,
+    tertiary = IosMint,
+    background = IosBackground,
+    surface = IosCard,
+    surfaceContainerLow = IosCard,
+    surfaceContainer = IosCardHover,
+    surfaceVariant = IosCardHover,
+    onSurface = IosLabel,
+    onSurfaceVariant = IosSecondary,
+    outline = IosSeparator,
+    error = IosRed,
 )
 
-private val LightScheme = lightColorScheme(
-    primary = AccentDeep,
+private val LightIosScheme = lightColorScheme(
+    primary = IosBlue,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFC6F7EC),
-    onPrimaryContainer = Color(0xFF003A31),
-    secondary = Color(0xFF00796B),
-    background = Color(0xFFF4F8F8),
+    primaryContainer = Color(0xFFDCEEFF),
+    secondary = Color(0xFF007AFF),
+    tertiary = Color(0xFF34C759),
+    background = Color(0xFFF2F2F7),
     surface = Color.White,
-    surfaceContainerLow = Color(0xFFEDF4F3),
-    surfaceContainer = Color(0xFFE5F0EE),
-    surfaceVariant = Color(0xFFDCEAE7),
-    error = Danger,
+    surfaceContainerLow = Color.White,
+    surfaceContainer = Color(0xFFE5E5EA),
+    surfaceVariant = Color(0xFFE5E5EA),
+    onSurface = Color(0xFF1C1C1E),
+    onSurfaceVariant = Color(0xFF8E8E93),
+    outline = Color(0xFFD1D1D6),
+    error = IosRed,
 )
 
 @Composable
 fun GameBodyguardTheme(
     darkTheme: Boolean = true,
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
-    val scheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        darkTheme -> DarkScheme
-        else -> LightScheme
+    val scheme = if (darkTheme) DarkIosScheme else LightIosScheme
+    MaterialTheme(colorScheme = scheme) {
+        CupertinoTheme {
+            content()
+        }
     }
-    MaterialTheme(colorScheme = scheme, content = content)
 }

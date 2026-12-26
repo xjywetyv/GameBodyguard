@@ -1,20 +1,24 @@
 package com.gamebodyguard.app.ui.overlay
 
 import android.app.Application
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,14 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.gamebodyguard.app.R
-import com.gamebodyguard.app.ui.theme.Accent
-import com.gamebodyguard.app.ui.theme.CardShape
-import com.gamebodyguard.app.ui.theme.TileShape
 import com.petterp.floatingx.app.AppHost
 import com.petterp.floatingx.compose.compose
 import com.petterp.floatingx.core.FloatingX
@@ -40,6 +42,7 @@ import com.petterp.floatingx.core.layout.FxGravity
 import com.petterp.floatingx.core.storage.FxSpStorage
 import com.petterp.floatingx.system.permission.FxPermissionStrategy
 import com.petterp.floatingx.system.systemHost
+import com.gamebodyguard.app.R
 
 object GameOverlayHost {
     private const val TAG = "gamebodyguard-overlay"
@@ -60,7 +63,7 @@ object GameOverlayHost {
                     onExitGuard = {},
                 )
             }
-            anchor(FxGravity.CENTER_END, dy = 120f)
+            anchor(FxGravity.TOP_CENTER, dy = 48f)
             margin(top = 24f, bottom = 24f)
             adsorb(FxAdsorb.Edges(setOf(FxEdge.START, FxEdge.END)))
             persist(FxSpStorage(app))
@@ -90,64 +93,83 @@ fun GameOverlayContent(
     onExitGuard: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val spring = spring<Dp>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+    val corner by animateDpAsState(
+        targetValue = if (expanded) 28.dp else 50.dp,
+        animationSpec = spring,
+        label = "island_corner",
+    )
+    val width by animateDpAsState(
+        targetValue = if (expanded) 224.dp else 124.dp,
+        animationSpec = spring,
+        label = "island_width",
+    )
 
-    Surface(
-        shape = if (expanded) CardShape else TileShape,
-        color = Color(0xFF111A1E),
-        shadowElevation = 8.dp,
+    val shell = Color(0xFF0C0E13)
+    val rim = Color(0xFF3A404D)
+    val mint = Color(0xFF30D158)
+    val cyan = Color(0xFF64D2FF)
+
+    Column(
+        modifier = Modifier
+            .width(width)
+            .clip(RoundedCornerShape(corner))
+            .background(shell.copy(alpha = 0.95f))
+            .border(0.6.dp, rim, RoundedCornerShape(corner))
+            .padding(horizontal = 12.dp, vertical = 9.dp),
     ) {
-        Column(modifier = Modifier.padding(10.dp)) {
-            Row(
-                modifier = Modifier.clickable { expanded = !expanded },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier.size(8.dp).background(Accent, CircleShape),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    if (fps > 0f) "%.0f FPS".format(fps) else "-- FPS",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    "$frozenCount",
-                    fontSize = 12.sp,
-                    color = Accent,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            if (expanded) {
-                Column(
-                    modifier = Modifier.padding(top = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    OverlayAction("一键恢复", onRestoreAll)
-                    OverlayAction("性能档", onTogglePerf)
-                    OverlayAction("音乐", onToggleMusic)
-                    OverlayAction("勿扰", onToggleDnd)
-                    OverlayAction("退出保护", onExitGuard)
-                    OverlayAction("收起") { expanded = false }
-                }
+        Row(
+            modifier = Modifier.clickable { expanded = !expanded },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(7.dp).background(mint, CircleShape))
+            Spacer(Modifier.width(7.dp))
+            androidx.compose.material3.Text(
+                if (fps > 0f) "%.0f FPS".format(fps) else "-- FPS",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
+            )
+            Spacer(Modifier.weight(1f))
+            androidx.compose.material3.Text(
+                "$frozenCount",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = cyan,
+            )
+        }
+        if (expanded) {
+            Spacer(Modifier.height(10.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(0.6.dp)
+                    .background(rim),
+            )
+            Spacer(Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                IslandItem("一键恢复", cyan, onRestoreAll)
+                IslandItem("性能档", Color.White, onTogglePerf)
+                IslandItem("音乐", Color.White, onToggleMusic)
+                IslandItem("勿扰", Color.White, onToggleDnd)
+                IslandItem("退出保护", Color(0xFFFF453A), onExitGuard)
+                IslandItem("收起", Color(0xFF8E8E93)) { expanded = false }
             }
         }
     }
 }
 
 @Composable
-private fun OverlayAction(label: String, onClick: () -> Unit) {
-    Surface(
-        shape = TileShape,
-        color = Color(0xFF1A282E),
-        modifier = Modifier.clickable(onClick = onClick),
+private fun IslandItem(label: String, color: Color, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF1C1F27))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-        )
+        androidx.compose.material3.Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = color)
     }
 }

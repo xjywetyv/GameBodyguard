@@ -9,6 +9,7 @@ lifecycleCompose = "2.9.0"
 floatingx = "3.0.0"
 coil = "3.2.0"
 shizuku = "13.1.5"
+cupertino = "3.3.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -29,6 +30,7 @@ floatingx-compose = { group = "io.github.petterpx", name = "floatingx-compose", 
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
+cupertino = { group = "io.github.robinpcrd", name = "cupertino", version.ref = "cupertino" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

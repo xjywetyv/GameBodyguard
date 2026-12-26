@@ -1,7 +1,9 @@
 package com.gamebodyguard.app
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -9,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,6 +26,7 @@ import com.gamebodyguard.app.ui.model.PerfProfile
 import com.gamebodyguard.app.ui.model.SettingsUiState
 import com.gamebodyguard.app.ui.navigation.AppNavHost
 import com.gamebodyguard.app.ui.navigation.UiActions
+import com.gamebodyguard.app.ui.onboarding.OnboardingScreen
 import com.gamebodyguard.app.ui.overlay.GameOverlayHost
 import com.gamebodyguard.app.ui.theme.GameBodyguardTheme
 
@@ -31,11 +35,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val prefs = getSharedPreferences("gamebodyguard", MODE_PRIVATE)
+
         setContent {
+            var onboardingDone by remember { mutableStateOf(prefs.getBoolean("onboarding_done", false)) }
+            var permissionTick by remember { mutableIntStateOf(0) }
             var home by remember { mutableStateOf(HomeUiState()) }
             var settings by remember { mutableStateOf(SettingsUiState()) }
             var apps by remember { mutableStateOf(previewApps()) }
-            val permissions = remember { permissionStates() }
+            val permissions = remember(permissionTick) { permissionStates() }
 
             val actions = remember {
                 object : UiActions {
@@ -67,17 +75,8 @@ class MainActivity : ComponentActivity() {
                         apps = apps.map { if (it.packageName == packageName) it.copy(isFrozen = frozen) else it }
                     }
                     override fun requestPermission(key: PermissionKey) {
-                        when (key) {
-                            PermissionKey.OVERLAY -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
-                                startActivity(Settings.ACTION_MANAGE_OVERLAY_PERMISSION.let { android.content.Intent(it, android.net.Uri.parse("package:$packageName")) })
-                            }
-                            PermissionKey.NOTIFICATION -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                startActivity(android.content.Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
-                            }
-                            PermissionKey.AUTOSTART, PermissionKey.BATTERY -> {
-                                startActivity(android.content.Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
-                            }
-                        }
+                        requestPermissionInternal(key)
+                        permissionTick++
                     }
                     override fun setDynamicColor(enabled: Boolean) {
                         settings = settings.copy(dynamicColor = enabled)
@@ -101,13 +100,41 @@ class MainActivity : ComponentActivity() {
                 darkTheme = settings.darkMode,
                 dynamicColor = settings.dynamicColor,
             ) {
-                AppNavHost(
-                    homeState = home,
-                    settingsState = settings,
-                    apps = apps,
-                    permissions = permissions,
-                    actions = actions,
-                )
+                if (onboardingDone) {
+                    AppNavHost(
+                        homeState = home,
+                        settingsState = settings,
+                        apps = apps,
+                        permissions = permissions,
+                        actions = actions,
+                    )
+                } else {
+                    OnboardingScreen(
+                        permissions = permissions,
+                        onRequestPermission = { key ->
+                            requestPermissionInternal(key)
+                            permissionTick++
+                        },
+                        onComplete = {
+                            prefs.edit().putBoolean("onboarding_done", true).apply()
+                            onboardingDone = true
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    private fun requestPermissionInternal(key: PermissionKey) {
+        when (key) {
+            PermissionKey.OVERLAY -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            }
+            PermissionKey.NOTIFICATION -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            }
+            PermissionKey.AUTOSTART, PermissionKey.BATTERY -> {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
             }
         }
     }

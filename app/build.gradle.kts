@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.gamebodyguard.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.gamebodyguard.app"
@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
+    implementation(libs.cupertino)
 
     debugImplementation(libs.androidx.ui.tooling)
 }

@@ -431,10 +431,10 @@ GameBodyguard/
 | JDK | 17+（`jvmTarget = 17`） |
 | Gradle / Android Gradle Plugin | 8.9 / 8.7.3 |
 | Kotlin / Compose BOM | 2.2.21 / 2025.09.00 |
-| `compileSdk` / `targetSdk` | 35 |
+| `compileSdk` / `targetSdk` | 36 / 35 |
 | `minSdk` | 26（API 26，`pm suspend` 与悬浮窗基线） |
 | 依赖管理 | Gradle Version Catalog（`gradle/libs.versions.toml`） |
-| UI 核心依赖 | Jetpack Compose Material 3、Navigation Compose、FloatingX 3.0.0、Coil 3.2.0、Shizuku API 13.1.5 |
+| UI 核心依赖 | Jetpack Compose Material 3、Cupertino 3.3.1、Navigation Compose、FloatingX 3.0.0、Coil 3.2.0、Shizuku API 13.1.5 |
 | 签名 | 本地 `local.properties` 读取，不入库；CI 用 Secrets 注入 |
 
 ### 6.2 命名与代码风格
@@ -942,9 +942,33 @@ app/src/main/java/com/gamebodyguard/app/
 | 权限 | 悬浮窗、通知、前台服务、前台服务特殊用途、开机自启、使用统计、Shizuku API |
 | 内置资产 | `assets/LEGAL_NOTICES.md`（9,765 字节）、`assets/LICENSE`（7,980 字节） |
 | 签名 | Android Debug 证书，SHA-256 `1fec2df851aec2b09636a9aaed12501b61e6c662b60cd1c469dd3bc90853684d` |
-| APK SHA-256 | `4041c6847ad1750b4526e8bc1ab9dfbd60f6519e487c1cdb7310568b17b46eae` |
+| APK SHA-256 | `8a0fbd4b57bcc33ad6c05e171194ccff1aa47f64cba3aa5356adad1920b65344` |
 | 编译结果 | `BUILD SUCCESSFUL`，35 个任务 |
 
 ### 16.5 接入边界
 
 UI 通过 `UiActions` 接口与业务层解耦，M1–M6 阶段只需在 `MainActivity` 中替换 `UiActions` 实现与 `HomeUiState` 数据源，页面代码无需改动。当前 `GameOverlayContent` 的回调为空实现，Shizuku UserService、冻结事务、刷新率锁定与帧率采样均尚未接入。
+
+### 16.6 iOS 风格改版与引导流程
+
+| 项 | 内容 |
+|---|---|
+| 开源组件 | [RobinPcrd/compose-cupertino](https://github.com/RobinPcrd/compose-cupertino) `3.3.1`（Apache-2.0）：`CupertinoNavigationBar`、`CupertinoSegmentedControl`、`CupertinoSwitch`、`CupertinoTheme` |
+| 调研未引入 | [feice11/mochi-compose](https://github.com/feice11/mochi-compose) `0.7.0`（Kotlin 2.3.21，与当前工具链冲突）；Miuix `0.9.5-rc06`（KMP 实验版）；Compose-Settings `3.5.0`（传递 Kotlin 2.4.21 / Compose 1.13 RC） |
+| 悬浮窗视觉参考 | [mohnish-ydv/mohnish-island](https://github.com/mohnish-ydv/mohnish-island)、[ng1145/dynamic-island-mchack](https://github.com/ng1145/dynamic-island-mchack)、[bguerraDev/DynamicIslandMusic](https://github.com/bguerraDev/DynamicIslandMusic)、[Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)（仅参考外观与降级策略，不复制源码） |
+
+**首次进入引导流程**（`ui/onboarding/OnboardingScreen.kt`）：
+
+1. **欢迎页**：iOS 大标题、渐变光晕、三项能力卡片，页码指示器 + 「开始设置」。
+2. **权限页**：自启动、MIUI 后台豁免、悬浮窗、通知权限四项状态卡，点击直达系统设置，支持真实状态检测与降级提示。
+3. **守则页**：直接读取 APK 内 `assets/LEGAL_NOTICES.md` 全文；底部按钮执行 **5 秒倒计时**（`请阅读守则 · 5s` → `我已阅读并同意 · 进入应用`），倒计时结束前不可点击。
+
+完成后将 `onboarding_done` 写入本地 SharedPreferences，后续启动直接进入主页；主页「权限」页仍可随时复查与跳转。
+
+**iOS 视觉与流畅度收敛**：
+
+- 替换为 Cupertino 底部毛玻璃导航栏、iOS 分段控件与 iOS 开关；分组卡片采用 0.6 dp 分隔线、16 dp 连续圆角、无多层阴影。
+- 主按钮按压使用弹簧缩放（`Spring.DampingRatioMediumBouncy`），页面切换使用淡入淡出过渡。
+- 悬浮窗重做为 **Dynamic Island 风格**：紧凑态为 124 dp 黑色胶囊（状态点 + FPS + 冻结数），点击后以弹簧动画展开为 224 dp / 28 dp 圆角卡片，内置 6 项 iOS 风格动作行；锚点 `TOP_CENTER`，支持边缘吸附与位置持久化。
+
+**改版后校验**：`BUILD SUCCESSFUL`（35 任务，0 编译警告）；`compileSdk 36 / targetSdk 35 / minSdk 26`；内置 `assets/LEGAL_NOTICES.md` 与 `assets/LICENSE` 保持完整；APK 20 MB，SHA-256 `8a0fbd4b57bcc33ad6c05e171194ccff1aa47f64cba3aa5356adad1920b65344`。
