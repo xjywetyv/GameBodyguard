@@ -10,7 +10,7 @@
 | 目标平台 | Android 8.0+（API 26），重点适配 MIUI / HyperOS |
 | 主语言 | Kotlin、Java、C++ |
 | 特权通道 | Shizuku API v13+（ADB shell，UID 2000；Root 模式 UID 0 可选兼容） |
-| 分发方式 | GitHub Releases 开源构建（首版不依赖应用商店） |
+| 分发方式 | GitHub Releases 源码公开构建（GB-NC-1.0，禁止商用；首版不依赖应用商店） |
 | 文档状态 | 规划定稿，待 M0 立项评审 |
 
 ---
@@ -31,6 +31,7 @@
 12. [默认决策与术语表](#12-默认决策与术语表)
 13. [参考资料](#13-参考资料)
 14. [用户行为准则与免责声明（APK 内置样本）](#14-用户行为准则与免责声明apk-内置样本)
+15. [许可协议（GB-NC-1.0）](#15-许可协议gb-nc-10)
 
 ---
 
@@ -536,7 +537,7 @@ enum class GuardErrorCode {
 | [abysssnare/Axmanager-modle](https://github.com/abysssnare/Axmanager-modle) | MIT | shell（UID 2000）真实可用接口清单与能力探针、三态回滚日志 | `cmd power set-fixed-performance-mode-enabled`、`cmd package compile`、`device_config` 等性能调度路径，以及「不写 cpufreq/sysfs、不伪造 persist 属性」的能力边界与四态探针 | 不复制其脚本实现；不使用 `cmd thermalservice override-status` 覆盖温控，仅做只读温度监测 |
 | [AOSP: Cached apps freezer](https://source.android.com/docs/core/perf/cached-apps-freezer) | AOSP | cgroup v2 冻结缓存进程，`am freeze/unfreeze` | 理解系统原生冻结边界与解冻时机 | 非 Root 下不可直接控制全部进程 |
 
-**许可证合规结论**：GPL-3.0 项目只阅读设计思路与文档，不拷贝任何源码或资源；MIT / Apache-2.0 依赖按规范在 `NOTICE` 与「关于」页署名。
+**许可证合规结论**：本项目自身采用 GB-NC-1.0（见 §15 与根目录 `LICENSE`）；GPL-3.0 项目只阅读设计思路与文档，不拷贝任何源码或资源；MIT / Apache-2.0 依赖按规范在 `NOTICE` 与「关于」页署名。
 
 ---
 
@@ -657,7 +658,7 @@ adb shell am force-stop com.gamebodyguard.app
 | 性能调度默认档 | 均衡档（不改 cpufreq / 不覆盖温控），性能档需显式选择并设 42°C 护栏 | shell 可用官方接口与温度安全边界 |
 | 主冻结手段 | `pm disable-user`，辅以 `forceStopPackage` | ADB 模式下稳定可逆，语义明确 |
 | 守护保活 | 自启动 + MIUI 后台豁免 + 前台服务 + 常驻通知 + 开机快照自检 | 不引入无障碍权限，后台状态对用户可见 |
-| 首版分发 | GitHub Releases 开源构建 | 特权类应用商店审核受限 |
+| 首版分发 | GitHub Releases 源码公开构建，采用 GB-NC-1.0（禁止商用，衍生版须软件内声明来源） | 特权类应用商店审核受限；保留商业化授权空间 |
 
 ### 术语表
 
@@ -823,4 +824,52 @@ APK 内置路径：`app/src/main/assets/LEGAL_NOTICES.md`。打包前须保证�
 
 7.2 关于条款内容的意见与勘误，通过项目主仓库的公开议题渠道提交。
 
+---
+
+## 第三部分　许可协议与二次修改声明义务
+
+### 1. 适用协议
+
+本软件源代码、文档与 APK 制品采用「游戏保镖非商业许可协议 1.0（GB-NC-1.0）」，由 PolyForm Noncommercial License 1.0.0 与附加条款共同构成，完整文本见仓库根目录 `LICENSE` 与本软件「关于」页面。本协议属于源码公开（source-available）许可，不属于 OSI 定义的开源许可。
+
+### 2. 允许与禁止
+
+2.1 允许在非商业目的下使用、研究、修改、制作衍生作品并免费再分发，包括个人学习、实验、研究、业余项目及非商业组织使用。
+
+2.2 禁止商业使用，包括但不限于销售、出租、转售、捆绑进付费产品或服务、以托管或订阅形式对外提供、用于营利主体的内部业务系统，以及以本软件或衍生作品直接获取收入。商业使用须另行取得许可人书面授权。
+
+### 3. 二次修改的软件内声明义务（强制）
+
+3.1 任何对本软件进行修改、二次开发、合并或改编形成的版本，必须在软件内用户可见的持续位置（「关于」页、设置页或启动界面）以清晰易读、不可折叠隐藏的方式标明以下声明：
+
+> 本软件基于 游戏保镖（GameBodyguard）二次修改 · 原项目：https://github.com/xjywetyv/GameBodyguard
+
+3.2 该声明须随每一份衍生作品分发给最终用户；不得删除、遮盖、弱化、折叠或更改原项目名称与原项目地址；允许追加二次开发者署名，但不得使原声明难以辨认。
+
+3.3 衍生作品的名称、图标与界面不得足以使普通用户误认为其是官方原版；本协议不授予使用「游戏保镖」「GameBodyguard」名称或作者名义为衍生作品背书的权利。
+
+### 4. 通知与第三方组件
+
+4.1 再分发时须随副本保留 `LICENSE` 全文或其官方 URL，并保留 `Required Notice: Copyright (c) 2026 xjywetyv — GameBodyguard (https://github.com/xjywetyv/GameBodyguard)`。
+
+4.2 本软件依赖的第三方组件按各自许可证授权；本协议的非商业限制不覆盖第三方独立组件，具体以各组件声明为准。
+
 </details>
+
+---
+
+## 15. 许可协议（GB-NC-1.0）
+
+本项目采用 **游戏保镖非商业许可协议 1.0（GameBodyguard Noncommercial License 1.0，GB-NC-1.0）**，完整文本见根目录 [`LICENSE`](LICENSE)。协议由「附加条款」与 PolyForm Noncommercial License 1.0.0 官方全文共同构成；两者冲突时以附加条款为准。
+
+| 项 | 约定 |
+|---|---|
+| 许可性质 | 源码公开（source-available），非 OSI 定义的开源许可 |
+| 允许 | 非商业目的下使用、研究、修改、制作衍生作品、免费再分发 |
+| 禁止 | 销售、出租、转售、捆绑进付费产品或服务、托管/订阅提供、营利主体内部业务使用、以本软件直接获取收入；商业使用需另行书面授权 |
+| 强制声明 | 二次修改版必须在软件内用户可见的持续位置标明：`本软件基于 游戏保镖（GameBodyguard）二次修改 · 原项目：https://github.com/xjywetyv/GameBodyguard` |
+| 通知保留 | 随副本保留 `LICENSE` 全文或其官方 URL，以及 `Required Notice: Copyright (c) 2026 xjywetyv — GameBodyguard (https://github.com/xjywetyv/GameBodyguard)` |
+| 名称与背书 | 不得使用「游戏保镖」「GameBodyguard」名称或作者名义为衍生作品背书或暗示官方身份 |
+| 第三方组件 | 按各自原许可证授权，本协议的非商业限制不覆盖第三方独立组件 |
+
+应用内「关于」页读取 `app/src/main/assets/LEGAL_NOTICES.md`，该内置文本与 §14 样本逐字一致，并载有上述二次修改声明义务。
